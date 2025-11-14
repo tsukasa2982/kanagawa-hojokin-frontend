@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神奈川県 補助金情報</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>神奈川県 補助金情報</h1>
+    </header>
+    <main id="subsidies-container">
+        <p>データを読み込んでいます...</p>
+    </main>
+
+    <!-- Firebase SDK を読み込むスクリプト -->
+    <script type="module">
+        // ここから、あなたのFirebaseプロジェクトの設定です
+const firebaseConfig = {
+  apiKey: "AIzaSyBgb0c19OpTPFEkWT7LrPAI...",
+  authDomain: "kanagawa-hojokin-app.firebaseapp.com",
+  projectId: "kanagawa-hojokin-app",
+  storageBucket: "kanagawa-hojokin-app.appspot.com",
+  messagingSenderId: "968367312904",
+  appId: "1:968367312904:web:39a6aef638cae...",
+  measurementId: "G-25BY80LSKB"
+};
+
+        // 必要な機能をインポートします
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebaseを初期化します
+        const app = initializeApp(firebaseConfig);
+        // Firestoreのインスタンスを取得します
+        const db = getFirestore(app);
+
+        // データを表示するHTML要素を取得します
+        const container = document.getElementById('subsidies-container');
+
+        // 'subsidies'コレクションから、createdAtで降順にソートしてデータを取得するクエリを作成します
+        const q = query(collection(db, "subsidies"), orderBy("createdAt", "desc"));
+        
+        // クエリを実行してデータを取得します
+        getDocs(q)
+          .then((querySnapshot) => {
+              if (querySnapshot.empty) {
+                  container.innerHTML = "<p>表示できる補助金情報がありません。</p>";
+                  return;
+              }
+
+              let htmlContent = "";
+              querySnapshot.forEach((doc) => {
+                  const data = doc.data();
+                  htmlContent += `
+                      <div class="subsidy-card">
+                          <h2>${data.name}</h2>
+                          <p>${data.summary}</p>
+                      </div>
+                  `;
+              });
+              container.innerHTML = htmlContent;
+          })
+          .catch((error) => {
+              console.error("データの読み込み中にエラーが発生しました: ", error);
+              container.innerHTML = "<p>エラーが発生しました。データの読み込みに失敗しました。</p>";
+          });
+    </script>
+</body>
+</html>
